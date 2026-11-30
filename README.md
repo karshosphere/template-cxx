@@ -16,6 +16,7 @@ Copier asks for:
 * **Project Name** and an optional **Project Description**.
 * **Language:** C (`src/main.c`, gnu11) or C++ (`src/main.cpp`, gnu++20).
 * **Release Targets:** platforms `make release` builds for, or none. The same targets as the Go template, cross-compiled with zig.
+* **macOS Runner:** whether CI also checks the project on a GitHub macOS runner and builds the Apple targets there natively. Cross-compiling covers most projects; this is for code that only runs on macOS, or that links Apple frameworks, which zig cannot. macOS runners cost ten times the Linux rate on private repositories.
 
 `--trust` lets the template run `git` to create the repository and its first commit.
 
@@ -51,6 +52,7 @@ Projects generated before 2.0.0 need a one-off step first: move the answers file
   * `make test` runs cppcheck, then checks `--help` and `--version` with `tests/cli.sh`.
   * `make release` cross-compiles a stripped binary per release target into `dist/` with zig. Linux builds link musl statically, and `NODEBUG` drops the `debug()` output.
 * A dev container with gcc or g++, make, clang-format, cppcheck and zig.
+* With the macOS runner, a `make native-setup` target that installs cppcheck with Homebrew. `make release` then builds the Apple targets only on macOS, with Apple's compiler, and the others only in the dev container.
 * The shared CI from [template-github-ci](https://github.com/karshosphere/template-github-ci): it runs the four make targets in the dev container, works out each release's version from the commit messages, and publishes a GitHub release on each merge to main.
 * A `renovate.json` using the shared Renovate settings. The project owns it; updates never overwrite it.
 
