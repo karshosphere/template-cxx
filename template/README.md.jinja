@@ -70,7 +70,9 @@ The layout follows the [NASA SEL C Style Guide](https://ntrs.nasa.gov/citations/
 `make release` builds the project for each release target chosen when it was generated{% if release_targets | reject('equalto', 'none') | list %} ({{ release_targets | join(', ') }}){% endif %}, writing one binary per target into `dist/`. With no targets, `dist/` is left empty.
 
 The targets are set in the `Makefile`, in `RELEASE_TARGETS`, and cross-compiled with zig by `scripts/release.sh`. Linux builds link musl statically.
-
+{% if macos_runner %}
+CI also runs the project on a GitHub macOS runner: `make native-setup` installs cppcheck with Homebrew, then `make build`, `make test` and `make release` run natively. The Apple targets are built there with Apple's own compiler and linker, and the dev container builds the rest. On a Mac with Homebrew, run `make native-setup` once to do the same locally.
+{% endif %}
 
 
 ## Copier Update

@@ -26,8 +26,11 @@ FLAGS := -std=$(STANDARD) -Wall -Wextra -Wshadow -Werror \
 
 # debug.h keeps its own layout
 FORMATTED := $(filter-out src/debug.h,$(SOURCES) $(HEADERS))
-
-.PHONY: build format format-dry-run test release FORCE
+{% if macos_runner %}
+# the macOS runner builds the Apple targets natively, and the dev container the rest
+export APPLE_NATIVE := true
+{% endif %}
+.PHONY: build format format-dry-run test release{% if macos_runner %} native-setup{% endif %} FORCE
 
 build: build/$(NAME)
 
@@ -56,3 +59,9 @@ test: build
 release:
 	./scripts/release.sh $(NAME) "$(RELEASE_TARGETS)" $(ZIG_COMPILER) \
 		$(FLAGS) -O2 -s -DNODEBUG $(SOURCES)
+{% if macos_runner %}
+# CI's macOS job runs this first; the runner has Apple's compilers and make, but not cppcheck
+native-setup:
+	@command -v brew > /dev/null || { echo "native-setup needs Homebrew, from https://brew.sh" >&2; exit 1; }
+	brew install cppcheck
+{% endif %}
